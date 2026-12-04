@@ -63,7 +63,7 @@
     #restart[hidden] { display: none; }
     footer { margin-top: 2rem; color: #aa9b84; font: .78rem/1.5 system-ui, sans-serif; }
 
-    #wasted-screen {
+    #wasted-screen, #passed-screen {
       position: fixed;
       inset: 0;
       z-index: 100;
@@ -72,14 +72,19 @@
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
-      background: radial-gradient(circle, transparent 18%, rgba(19, 25, 52, .38) 72%, rgba(7, 8, 18, .92));
       transition: opacity .55s ease, visibility .55s ease;
     }
-    #wasted-screen.active {
+    #wasted-screen {
+      background: radial-gradient(circle, transparent 18%, rgba(19, 25, 52, .38) 72%, rgba(7, 8, 18, .92));
+    }
+    #passed-screen {
+      background: radial-gradient(circle, rgba(242, 200, 121, .12) 0, rgba(15, 25, 19, .62) 55%, rgba(7, 12, 10, .94));
+    }
+    #wasted-screen.active, #passed-screen.active {
       opacity: 1;
       visibility: visible;
     }
-    #wasted-screen::before {
+    #wasted-screen::before, #passed-screen::before {
       content: '';
       position: absolute;
       inset: 0;
@@ -87,22 +92,32 @@
       background: repeating-linear-gradient(0deg, transparent 0 3px, #42dfd6 4px, transparent 5px);
       animation: scan 8s linear infinite;
     }
-    .wasted-text {
+    .wasted-text, .passed-text {
       position: relative;
       margin: 0;
       font: 900 clamp(4.5rem, 18vw, 10rem)/.8 Impact, Haettenschweiler, 'Arial Black', sans-serif;
       letter-spacing: -.04em;
       text-transform: uppercase;
+      transform: scale(.65) rotate(-2deg);
+      opacity: 0;
+    }
+    .wasted-text {
       color: #fc6cb6;
       -webkit-text-stroke: clamp(2px, .55vw, 6px) #fff4fb;
       text-shadow: 0 0 8px #ee2a7b, 0 0 26px #42dfd6, 7px 9px 0 #372742;
-      transform: scale(.65) rotate(-2deg);
-      opacity: 0;
+    }
+    .passed-text {
+      color: #f2c879;
+      -webkit-text-stroke: clamp(2px, .55vw, 6px) #fff8df;
+      text-shadow: 0 0 10px #f2c879, 0 0 28px #d48736, 7px 9px 0 #3c3020;
     }
     #wasted-screen.active .wasted-text {
       animation: wasted-in 1.15s cubic-bezier(.12,.73,.23,1) forwards;
     }
-    .journey-lost {
+    #passed-screen.active .passed-text {
+      animation: wasted-in 1.15s cubic-bezier(.12,.73,.23,1) forwards;
+    }
+    .journey-lost, .mission-subtitle {
       position: absolute;
       top: calc(50% + clamp(4.8rem, 12vw, 7.5rem));
       font: 700 clamp(.8rem, 2.5vw, 1.1rem)/1 system-ui, sans-serif;
@@ -118,6 +133,9 @@
       100% { transform: scale(1) rotate(-2deg); opacity: 1; }
     }
     @keyframes scan { to { transform: translateY(20px); } }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
   </style>
 </head>
 <body>
@@ -134,6 +152,10 @@
   <div id="wasted-screen" role="status" aria-live="assertive" aria-label="Journey failed">
     <p class="wasted-text">Wasted</p>
     <p class="journey-lost">Journey lost</p>
+  </div>
+  <div id="passed-screen" role="status" aria-live="assertive" aria-label="Mission passed">
+    <p class="passed-text">Mission Passed</p>
+    <p class="mission-subtitle">Welcome to Rome</p>
   </div>
 
   <script>
@@ -190,6 +212,7 @@
     const choices = document.querySelector('#choices');
     const restart = document.querySelector('#restart');
     const wastedScreen = document.querySelector('#wasted-screen');
+    const passedScreen = document.querySelector('#passed-screen');
 
     function playWastedSound() {
       const AudioContext = window.AudioContext || window.webkitAudioContext;
@@ -224,6 +247,31 @@
       setTimeout(() => context.close(), 1700);
     }
 
+    function playMissionPassedSound() {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContext) return;
+      const context = new AudioContext();
+      const start = context.currentTime;
+      // An original, synthesized victory fanfare (rather than a game audio recording).
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+
+      notes.forEach((frequency, index) => {
+        const noteStart = start + index * .19;
+        const oscillator = context.createOscillator();
+        const gain = context.createGain();
+        oscillator.type = 'triangle';
+        oscillator.frequency.setValueAtTime(frequency, noteStart);
+        gain.gain.setValueAtTime(.0001, noteStart);
+        gain.gain.exponentialRampToValueAtTime(.16, noteStart + .025);
+        gain.gain.exponentialRampToValueAtTime(.0001, noteStart + .62);
+        oscillator.connect(gain).connect(context.destination);
+        oscillator.start(noteStart);
+        oscillator.stop(noteStart + .65);
+      });
+
+      setTimeout(() => context.close(), 1500);
+    }
+
     function showScene(id) {
       const scene = scenes[id];
       title.textContent = scene.title;
@@ -231,10 +279,15 @@
       choices.replaceChildren();
       restart.hidden = !scene.ending;
       wastedScreen.classList.remove('active');
+      passedScreen.classList.remove('active');
 
       if (scene.ending && !scene.success) {
         wastedScreen.classList.add('active');
         playWastedSound();
+      }
+      if (scene.success) {
+        passedScreen.classList.add('active');
+        playMissionPassedSound();
       }
 
       for (const [label, next] of scene.choices || []) {
