@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#241b18">
-  <title>The Road to Rome | A Travel Adventure</title>
+  <title>The Heart of Rome | A Travel Adventure</title>
   <style>
     :root {
       color-scheme: dark;
@@ -111,9 +111,7 @@
       -webkit-text-stroke: clamp(2px, .55vw, 6px) #fff8df;
       text-shadow: 0 0 10px #f2c879, 0 0 28px #d48736, 7px 9px 0 #3c3020;
     }
-    #wasted-screen.active .wasted-text {
-      animation: wasted-in 1.15s cubic-bezier(.12,.73,.23,1) forwards;
-    }
+    #wasted-screen.active .wasted-text,
     #passed-screen.active .passed-text {
       animation: wasted-in 1.15s cubic-bezier(.12,.73,.23,1) forwards;
     }
@@ -141,12 +139,12 @@
 <body>
   <main aria-labelledby="game-title">
     <p class="eyebrow">A choose-your-own-adventure</p>
-    <h1 id="game-title">The Road to Rome</h1>
+    <h1 id="game-title">The Heart of Rome</h1>
     <h2 id="scene-title"></h2>
     <p id="story" aria-live="polite"></p>
     <div id="choices" aria-label="Your choices"></div>
     <button id="restart" type="button" hidden>Try the journey again</button>
-    <footer>Ancient roads are full of surprises. Choose wisely.</footer>
+    <footer>Ancient streets are full of surprises. Choose wisely.</footer>
   </main>
 
   <div id="wasted-screen" role="status" aria-live="assertive" aria-label="Journey failed">
@@ -155,53 +153,53 @@
   </div>
   <div id="passed-screen" role="status" aria-live="assertive" aria-label="Mission passed">
     <p class="passed-text">Mission Passed</p>
-    <p class="mission-subtitle">Welcome to Rome</p>
+    <p class="mission-subtitle">Welcome to the city</p>
   </div>
 
   <script>
     const scenes = {
       start: {
-        title: 'A journey begins',
-        story: 'You are bound for Rome, carrying a little money and a lot of hope. The road can be dangerous. How will you travel?',
+        title: 'You are already in Rome',
+        story: 'You stand inside Rome, but the streets are crowded and confusing. You need to reach the heart of the city. Which direction will you choose?',
         choices: [
-          ['Set out alone to save time', 'alone'],
-          ['Join a trustworthy group of travelers', 'friends']
+          ['Follow the busy market road', 'market'],
+          ['Take a quiet side street', 'sideStreet']
         ]
       },
-      alone: {
-        title: 'A lonely road',
-        story: 'A band of kidnappers catches you far from help. You are captured and sold into slavery. Your journey ends here.',
-        ending: true
-      },
-      friends: {
-        title: 'Safety in numbers',
-        story: 'Your companions know the road. At a crossroads, they suggest asking a local soothsayer which route is safe.',
+      market: {
+        title: 'The crowded forum road',
+        story: 'Merchants fill the road toward the Forum. A guide offers to lead you through the crowd for a fee, while a local cart will take you toward the Palatine Hill.',
         choices: [
-          ['Consult the soothsayer', 'oracle'],
-          ['Ignore the warning and take the empty shortcut', 'shortcut']
+          ['Hire the guide', 'guide'],
+          ['Ride with the cart', 'cart']
         ]
       },
-      shortcut: {
-        title: 'The wrong turn',
-        story: 'The shortcut leads into a bandit ambush. Your friends help you escape, but you lose your supplies and cannot safely reach Rome. The journey is over.',
+      sideStreet: {
+        title: 'A dangerous shortcut',
+        story: 'The side street becomes narrow and deserted. Footsteps follow you, and you realize the shortcut is unsafe. Your journey through Rome ends here.',
         ending: true
       },
-      oracle: {
-        title: 'The soothsayer’s warning',
-        story: 'The soothsayer studies the birds, then points to the busy Appian Way. “Stay with your companions, keep to the main road, and travel by daylight.” What do you do?',
+      guide: {
+        title: 'The trustworthy guide',
+        story: 'The guide points out the Forum, the basilicas, and the road leading toward the Capitoline Hill. At the next junction, you can follow a processional route or enter a maze of alleys.',
         choices: [
-          ['Follow the advice: stay together on the Appian Way by daylight', 'win'],
-          ['Laugh at the omen and leave by night', 'night']
+          ['Follow the processional road toward the center', 'center'],
+          ['Enter the maze of alleys', 'maze']
         ]
       },
-      night: {
-        title: 'Nightfall',
-        story: 'You leave the group after dark and lose your way. Before dawn, robbers find you on a lonely road. Your journey ends here.',
+      cart: {
+        title: 'The broken axle',
+        story: 'The cart hits a rut and breaks an axle before it reaches the city center. With no clear route left, you cannot reach the heart of Rome.',
         ending: true
       },
-      win: {
-        title: 'Welcome to Rome!',
-        story: 'Together, you follow the busy road in daylight. You avoid the kidnappers, arrive safely in Rome, and celebrate your good fortune. You win!',
+      maze: {
+        title: 'Lost in the alleys',
+        story: 'The alleys twist endlessly and night approaches. Without a guide or a known landmark, you lose your way in Rome.',
+        ending: true
+      },
+      center: {
+        title: 'You reach the heart of Rome!',
+        story: 'The processional road leads you through the Forum and toward the great monuments at the center of the city. At last, you arrive in the heart of Rome and celebrate!',
         ending: true,
         success: true
       }
