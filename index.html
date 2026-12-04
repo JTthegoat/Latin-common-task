@@ -163,7 +163,8 @@
         story: 'You stand inside Rome, but the streets are crowded and confusing. You need to reach the heart of the city. Which direction will you choose?',
         choices: [
           ['Follow the busy market road', 'market'],
-          ['Take a quiet side street', 'sideStreet']
+          ['Take a quiet side street', 'sideStreet'],
+          ['Stop at the strange inn', 'inn']
         ]
       },
       market: {
@@ -177,6 +178,11 @@
       sideStreet: {
         title: 'A dangerous shortcut',
         story: 'The side street becomes narrow and deserted. Footsteps follow you, and you realize the shortcut is unsafe. Your journey through Rome ends here.',
+        ending: true
+      },
+      inn: {
+        title: 'The strange inn',
+        story: 'The innkeeper welcomes you with an unsettling smile. You step inside, the door slams shut behind you, and you never make it to the city center. Your journey ends here.',
         ending: true
       },
       guide: {
