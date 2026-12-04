@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#241b18">
-  <title>The Heart of Rome | A Travel Adventure</title>
+  <title>The Heart of the City | A Travel Adventure</title>
   <style>
     :root {
       color-scheme: dark;
@@ -74,9 +74,7 @@
       pointer-events: none;
       transition: opacity .8s ease, visibility 0s linear .8s;
     }
-    #wasted-screen {
-      background: #000;
-    }
+    #wasted-screen { background: #000; }
     #passed-screen {
       background: radial-gradient(circle, rgba(242, 200, 121, .12) 0, rgba(15, 25, 19, .62) 55%, rgba(7, 12, 10, .94));
     }
@@ -94,6 +92,7 @@
       animation: scan 8s linear infinite;
     }
     #wasted-screen::before { display: none; }
+    #passed-screen::before { display: none; }
     .wasted-text, .passed-text {
       position: relative;
       margin: 0;
@@ -105,7 +104,6 @@
     }
     .wasted-text {
       color: #c8102e;
-      -webkit-text-stroke: 0;
       text-shadow: 0 2px 0 #570013;
       text-transform: lowercase;
     }
@@ -136,7 +134,6 @@
       padding: clamp(2rem, 8vh, 5rem) 1rem 2rem;
       background: transparent;
     }
-    #passed-screen::before { display: none; }
     #passed-screen .passed-text {
       opacity: 0;
       transform: translateY(-12px);
@@ -147,14 +144,8 @@
       -webkit-text-stroke: 0;
       text-shadow: 0 0 10px rgba(242, 200, 121, .6), 0 2px 8px #000;
     }
-    #passed-screen.active .passed-text {
-      animation: passed-title-in .8s ease forwards;
-    }
-    #passed-screen .mission-subtitle {
-      position: static;
-      margin-top: .75rem;
-      text-align: center;
-    }
+    #passed-screen.active .passed-text { animation: passed-title-in .8s ease forwards; }
+    #passed-screen .mission-subtitle { position: static; margin-top: .75rem; text-align: center; }
     @keyframes passed-title-in {
       from { opacity: 0; transform: translateY(-12px); }
       to { opacity: 1; transform: translateY(0); }
@@ -174,7 +165,7 @@
 <body>
   <main aria-labelledby="game-title">
     <p class="eyebrow">A choose-your-own-adventure</p>
-    <h1 id="game-title">The Heart of Rome</h1>
+    <h1 id="game-title">The Heart of the City</h1>
     <h2 id="scene-title"></h2>
     <p id="story" aria-live="polite"></p>
     <div id="choices" aria-label="Your choices"></div>
@@ -199,7 +190,7 @@
         choices: [
           ['Follow the busy market road', 'market'],
           ['Take a quiet side street', 'sideStreet'],
-          ['Stop at the strange inn', 'inn']
+          ['Visit the strange inn', 'inn']
         ]
       },
       market: {
@@ -217,8 +208,24 @@
       },
       inn: {
         title: 'The strange inn',
-        story: 'The innkeeper welcomes you with an unsettling smile. You step inside, the door slams shut behind you, and you never make it to the city center. Your journey ends here.',
+        story: 'A lantern swings above the inn door. The innkeeper watches you from the shadows and asks if you want to enter. Do you go inside?',
+        choices: [
+          ['Yes, enter the strange inn', 'innEntered'],
+          ['No, stay on the street', 'innAvoided']
+        ]
+      },
+      innEntered: {
+        title: 'Inside the strange inn',
+        story: 'You step inside. The door slams shut behind you, and you never make it to the heart of the city. Your journey ends here.',
         ending: true
+      },
+      innAvoided: {
+        title: 'You choose caution',
+        story: 'You turn away from the inn, leaving its strange lantern behind. The road ahead is safer, and you continue toward the heart of the city.',
+        choices: [
+          ['Return to the busy market road', 'market'],
+          ['Follow the quiet side street', 'sideStreet']
+        ]
       },
       guide: {
         title: 'The trustworthy guide',
@@ -230,17 +237,17 @@
       },
       cart: {
         title: 'The broken axle',
-        story: 'The cart hits a rut and breaks an axle before it reaches the city center. With no clear route left, you cannot reach the heart of Rome.',
+        story: 'The cart hits a rut and breaks an axle before it reaches the city center. With no clear route left, you cannot reach the heart of the city.',
         ending: true
       },
       maze: {
         title: 'Lost in the alleys',
-        story: 'The alleys twist endlessly and night approaches. Without a guide or a known landmark, you lose your way in Rome.',
+        story: 'The alleys twist endlessly and night approaches. Without a guide or a known landmark, you lose your way in the city.',
         ending: true
       },
       center: {
-        title: 'You reach the heart of Rome!',
-        story: 'The processional road leads you through the Forum and toward the great monuments at the center of the city. At last, you arrive in the heart of Rome and celebrate!',
+        title: 'You reach the heart of the city!',
+        story: 'The processional road leads you through the Forum and toward the great monuments at the center of Rome. At last, you arrive in the heart of the city and celebrate!',
         ending: true,
         success: true
       }
