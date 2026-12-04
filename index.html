@@ -62,6 +62,62 @@
     #restart { margin-top: 1.25rem; color: var(--gold); background: transparent; }
     #restart[hidden] { display: none; }
     footer { margin-top: 2rem; color: #aa9b84; font: .78rem/1.5 system-ui, sans-serif; }
+
+    #wasted-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: grid;
+      place-items: center;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      background: radial-gradient(circle, transparent 18%, rgba(19, 25, 52, .38) 72%, rgba(7, 8, 18, .92));
+      transition: opacity .55s ease, visibility .55s ease;
+    }
+    #wasted-screen.active {
+      opacity: 1;
+      visibility: visible;
+    }
+    #wasted-screen::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      opacity: .13;
+      background: repeating-linear-gradient(0deg, transparent 0 3px, #42dfd6 4px, transparent 5px);
+      animation: scan 8s linear infinite;
+    }
+    .wasted-text {
+      position: relative;
+      margin: 0;
+      font: 900 clamp(4.5rem, 18vw, 10rem)/.8 Impact, Haettenschweiler, 'Arial Black', sans-serif;
+      letter-spacing: -.04em;
+      text-transform: uppercase;
+      color: #fc6cb6;
+      -webkit-text-stroke: clamp(2px, .55vw, 6px) #fff4fb;
+      text-shadow: 0 0 8px #ee2a7b, 0 0 26px #42dfd6, 7px 9px 0 #372742;
+      transform: scale(.65) rotate(-2deg);
+      opacity: 0;
+    }
+    #wasted-screen.active .wasted-text {
+      animation: wasted-in 1.15s cubic-bezier(.12,.73,.23,1) forwards;
+    }
+    .journey-lost {
+      position: absolute;
+      top: calc(50% + clamp(4.8rem, 12vw, 7.5rem));
+      font: 700 clamp(.8rem, 2.5vw, 1.1rem)/1 system-ui, sans-serif;
+      letter-spacing: .32em;
+      text-transform: uppercase;
+      color: #fff;
+      text-shadow: 0 2px 12px #131934;
+    }
+    @keyframes wasted-in {
+      0% { transform: scale(.65) rotate(-2deg); opacity: 0; filter: blur(9px); }
+      35% { transform: scale(1.08) rotate(1deg); opacity: 1; filter: blur(0); }
+      55% { transform: scale(.96) rotate(-1deg); }
+      100% { transform: scale(1) rotate(-2deg); opacity: 1; }
+    }
+    @keyframes scan { to { transform: translateY(20px); } }
   </style>
 </head>
 <body>
@@ -74,6 +130,12 @@
     <button id="restart" type="button" hidden>Try the journey again</button>
     <footer>Ancient roads are full of surprises. Choose wisely.</footer>
   </main>
+
+  <div id="wasted-screen" role="status" aria-live="assertive" aria-label="Journey failed">
+    <p class="wasted-text">Wasted</p>
+    <p class="journey-lost">Journey lost</p>
+  </div>
+
   <script>
     const scenes = {
       start: {
@@ -118,7 +180,8 @@
       win: {
         title: 'Welcome to Rome!',
         story: 'Together, you follow the busy road in daylight. You avoid the kidnappers, arrive safely in Rome, and celebrate your good fortune. You win!',
-        ending: true
+        ending: true,
+        success: true
       }
     };
 
@@ -126,6 +189,40 @@
     const story = document.querySelector('#story');
     const choices = document.querySelector('#choices');
     const restart = document.querySelector('#restart');
+    const wastedScreen = document.querySelector('#wasted-screen');
+
+    function playWastedSound() {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContext) return;
+      const context = new AudioContext();
+      const start = context.currentTime;
+
+      const bass = context.createOscillator();
+      const bassGain = context.createGain();
+      bass.type = 'sawtooth';
+      bass.frequency.setValueAtTime(58, start);
+      bass.frequency.exponentialRampToValueAtTime(38, start + 1.25);
+      bassGain.gain.setValueAtTime(.0001, start);
+      bassGain.gain.exponentialRampToValueAtTime(.18, start + .08);
+      bassGain.gain.exponentialRampToValueAtTime(.0001, start + 1.5);
+      bass.connect(bassGain).connect(context.destination);
+      bass.start(start);
+      bass.stop(start + 1.55);
+
+      const tone = context.createOscillator();
+      const toneGain = context.createGain();
+      tone.type = 'sine';
+      tone.frequency.setValueAtTime(138, start);
+      tone.frequency.exponentialRampToValueAtTime(92, start + 1.4);
+      toneGain.gain.setValueAtTime(.0001, start);
+      toneGain.gain.exponentialRampToValueAtTime(.11, start + .15);
+      toneGain.gain.exponentialRampToValueAtTime(.0001, start + 1.45);
+      tone.connect(toneGain).connect(context.destination);
+      tone.start(start);
+      tone.stop(start + 1.5);
+
+      setTimeout(() => context.close(), 1700);
+    }
 
     function showScene(id) {
       const scene = scenes[id];
@@ -133,6 +230,13 @@
       story.textContent = scene.story;
       choices.replaceChildren();
       restart.hidden = !scene.ending;
+      wastedScreen.classList.remove('active');
+
+      if (scene.ending && !scene.success) {
+        wastedScreen.classList.add('active');
+        playWastedSound();
+      }
+
       for (const [label, next] of scene.choices || []) {
         const button = document.createElement('button');
         button.type = 'button';
