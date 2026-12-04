@@ -77,8 +77,8 @@
   <script>
     const scenes = {
       start: {
-        title: 'A journey begins',
-        story: 'You are going to the city, hoping you don not get into any danger. The road can be dangerous. How will you make it to the city?',
+        title: 'The journey begins',
+        story: 'You are going to the city, hoping you do not get into any danger. The road can be dangerous. How will you make it to the city?',
         choices: [
           ['Go by yourself because you do not want to bother your friends', 'alone'],
           ['Ask your friends to travel with you', 'friends']
@@ -91,15 +91,15 @@
       },
       friends: {
         title: 'Safe with friends',
-        story: 'You and your friends protect each other. At a crossroads, they suggest asking a soothsayer which route is safe.',
+        story: 'You and your friends protect each other. At a crossroads, they suggest asking a soothsayer about which route is safe.',
         choices: [
           ['ask the soothsayer', 'oracle'],
           ['Ignore them and choose randomly', 'shortcut']
         ]
       },
       shortcut: {
-        title: 'The wrong turn',
-        story: 'The path you choose leads into a gang of bandits. Your friends help you escape, but you get robbed and cannot safely reach the city. The journey is over.',
+        title: 'At least you escaped',
+        story: 'The path you choose leads to a gang of bandits. Your friends help you escape, but you get robbed and cannot safely reach the city. The journey is over.',
         ending: true
       },
       oracle: {
@@ -111,7 +111,7 @@
         ]
       },
       night: {
-        title: 'Nightfall',
+        title: 'oh no',
         story: 'You leave your friends and get lost. Robbers find you by yourself. Your journey ends here.',
         ending: true
       },
