@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#241b18">
+  <title>The Road to Rome | A Travel Adventure</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #f5ead5;
+      --muted: #c9b99d;
+      --gold: #f2c879;
+      --panel: rgba(36, 27, 24, .91);
+      --line: rgba(242, 200, 121, .35);
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 2rem 1rem;
+      display: grid;
+      place-items: center;
+      color: var(--ink);
+      font-family: Georgia, 'Times New Roman', serif;
+      background: linear-gradient(180deg, rgba(22, 25, 30, .28), rgba(22, 17, 15, .86)),
+        radial-gradient(ellipse at 50% 20%, #8e6545 0, #513d34 35%, #25252a 76%);
+    }
+    main {
+      width: min(100%, 620px);
+      padding: clamp(1.5rem, 6vw, 3rem);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--panel);
+      box-shadow: 0 24px 80px #100d0bc9;
+    }
+    .eyebrow {
+      margin: 0 0 .7rem;
+      color: var(--gold);
+      font: 700 .75rem/1.4 system-ui, sans-serif;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+    }
+    h1 { margin: 0; font-size: clamp(2rem, 8vw, 3.2rem); line-height: 1.05; }
+    #scene-title { margin: 2rem 0 .65rem; color: var(--gold); font-size: 1.45rem; }
+    #story { min-height: 5rem; color: var(--muted); font-size: 1.08rem; line-height: 1.7; }
+    #choices { display: grid; gap: .75rem; margin-top: 1.5rem; }
+    button {
+      width: 100%;
+      padding: .9rem 1rem;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      color: var(--ink);
+      background: #49372d;
+      font: 600 1rem/1.4 system-ui, sans-serif;
+      text-align: left;
+      cursor: pointer;
+      transition: background .18s ease, transform .18s ease, border-color .18s ease;
+    }
+    button:hover, button:focus-visible { border-color: var(--gold); background: #654a35; transform: translateY(-1px); }
+    button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+    #restart { margin-top: 1.25rem; color: var(--gold); background: transparent; }
+    #restart[hidden] { display: none; }
+    footer { margin-top: 2rem; color: #aa9b84; font: .78rem/1.5 system-ui, sans-serif; }
+  </style>
+</head>
+<body>
+  <main aria-labelledby="game-title">
+    <p class="eyebrow">A choose-your-own-adventure</p>
+    <h1 id="game-title">The journey to the city</h1>
+    <h2 id="scene-title"></h2>
+    <p id="story" aria-live="polite"></p>
+    <div id="choices" aria-label="Your choices"></div>
+    <button id="restart" type="button" hidden>Try the journey again</button>
+    <footer>Ancient roads are full of surprises. Choose wisely.</footer>
+  </main>
+  <script>
+    const scenes = {
+      start: {
+        title: 'A journey begins',
+        story: 'You are going to the city, hoping you don not get into any danger. The road can be dangerous. How will you make it to the city?',
+        choices: [
+          ['Go by yourself because you do not want to bother your friends', 'alone'],
+          ['Ask your friends to travel with you', 'friends']
+        ]
+      },
+      alone: {
+        title: 'You are cooked',
+        story: 'A band of kidnappers catches sees that you are alone. You are captured and sold into slavery. You are cooked💀.',
+        ending: true
+      },
+      friends: {
+        title: 'Safe with friends',
+        story: 'You and your friends protect each other. At a crossroads, they suggest asking a soothsayer which route is safe.',
+        choices: [
+          ['ask the soothsayer', 'oracle'],
+          ['Ignore them and choose randomly', 'shortcut']
+        ]
+      },
+      shortcut: {
+        title: 'The wrong turn',
+        story: 'The path you choose leads into a gang of bandits. Your friends help you escape, but you get robbed and cannot safely reach the city. The journey is over.',
+        ending: true
+      },
+      oracle: {
+        title: 'The soothsayer’s warning',
+        story: 'The soothsayer studies the birds, then points to the correct route. “The route is that way.” What do you do?',
+        choices: [
+          ['Follow the advice: trust the soothsayer', 'win'],
+          ['ignore the soothsayer and go the other way', 'night']
+        ]
+      },
+      night: {
+        title: 'Nightfall',
+        story: 'You leave your friends and get lost. Robbers find you by yourself. Your journey ends here.',
+        ending: true
+      },
+      win: {
+        title: 'Welcome to the city!',
+        story: 'You can finally trade with the merchants and everyone is happy. You win!',
+        ending: true
+      }
+    };
+
+    const title = document.querySelector('#scene-title');
+    const story = document.querySelector('#story');
+    const choices = document.querySelector('#choices');
+    const restart = document.querySelector('#restart');
+
+    function showScene(id) {
+      const scene = scenes[id];
+      title.textContent = scene.title;
+      story.textContent = scene.story;
+      choices.replaceChildren();
+      restart.hidden = !scene.ending;
+      for (const [label, next] of scene.choices || []) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = label;
+        button.addEventListener('click', () => showScene(next));
+        choices.append(button);
+      }
+    }
+
+    restart.addEventListener('click', () => showScene('start'));
+    showScene('start');
+  </script>
+</body>
+</html>
