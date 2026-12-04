@@ -106,13 +106,26 @@
         title: 'The soothsayer’s warning',
         story: 'The soothsayer studies the birds, then points to the correct route. “The route is that way.” What do you do?',
         choices: [
-          ['Follow the advice: trust the soothsayer', 'win'],
+          ['Follow the advice: trust the soothsayer', 'inns'],
           ['ignore the soothsayer and go the other way', 'night']
         ]
       },
       night: {
         title: 'Nightfall',
         story: 'You leave your friends and get lost. Robbers find you by yourself. Your journey ends here.',
+        ending: true
+      },
+      inns: {
+        title: 'Two inns for the night',
+        story: 'you and your friends are tired and it is nighttime but you see 2 different inns one of them looks strange but is cheap and the other looks normal but is expensive',
+        choices: [
+          ['go to the strange inn', 'strange_inn'],
+          ['go to the normal inn', 'win']
+        ]
+      },
+      strange_inn: {
+        title: 'The strange inn',
+        story: 'while you were there you were robbed without knowing until you woke up',
         ending: true
       },
       win: {
