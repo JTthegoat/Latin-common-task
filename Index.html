@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#241b18">
+  <title>The Road to Rome | A Travel Adventure</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #f5ead5;
+      --muted: #c9b99d;
+      --gold: #f2c879;
+      --panel: rgba(36, 27, 24, .91);
+      --line: rgba(242, 200, 121, .35);
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 2rem 1rem;
+      display: grid;
+      place-items: center;
+      color: var(--ink);
+      font-family: Georgia, 'Times New Roman', serif;
+      background: linear-gradient(180deg, rgba(22, 25, 30, .28), rgba(22, 17, 15, .86)),
+        radial-gradient(ellipse at 50% 20%, #8e6545 0, #513d34 35%, #25252a 76%);
+      transition: filter 0.6s ease, background 0.6s ease;
+    }
+
+    /* Desaturate background on Wasted state */
+    body.is-wasted {
+      filter: grayscale(100%) contrast(1.15);
+      background: #0a0a0c;
+    }
+
+    main {
+      position: relative;
+      z-index: 1;
+      width: min(100%, 620px);
+      padding: clamp(1.5rem, 6vw, 3rem);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--panel);
+      box-shadow: 0 24px 80px #100d0bc9;
+    }
+    .eyebrow {
+      margin: 0 0 .7rem;
+      color: var(--gold);
+      font: 700 .75rem/1.4 system-ui, sans-serif;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+    }
+    h1 { margin: 0; font-size: clamp(2rem, 8vw, 3.2rem); line-height: 1.05; }
+    #scene-title { margin: 2rem 0 .65rem; color: var(--gold); font-size: 1.45rem; }
+    #story { min-height: 5rem; color: var(--muted); font-size: 1.08rem; line-height: 1.7; }
+    #choices { display: grid; gap: .75rem; margin-top: 1.5rem; }
+    button {
+      width: 100%;
+      padding: .9rem 1rem;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      color: var(--ink);
+      background: #49372d;
+      font: 600 1rem/1.4 system-ui, sans-serif;
+      text-align: left;
+      cursor: pointer;
+      transition: background .18s ease, transform .18s ease, border-color .18s ease;
+    }
+    button:hover, button:focus-visible { border-color: var(--gold); background: #654a35; transform: translateY(-1px); }
+    button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+    #restart { margin-top: 1.25rem; color: var(--gold); background: transparent; }
+    #restart[hidden] { display: none; }
+    footer { margin-top: 2rem; color: #aa9b84; font: .78rem/1.5 system-ui, sans-serif; }
+
+    /* --- GTA V WASTED OVERLAY --- */
+    #wasted-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      background: radial-gradient(circle, rgba(15, 15, 18, 0.85) 0%, rgba(0, 0, 0, 0.96) 100%);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.6s ease;
+    }
+    #wasted-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .wasted-banner {
+      width: 100%;
+      padding: 1.25rem 1rem;
+      background: rgba(0, 0, 0, 0.78);
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      text-align: center;
+      transform: scale(1.15);
+      transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    #wasted-overlay.active .wasted-banner {
+      transform: scale(1);
+    }
+    .wasted-title {
+      margin: 0;
+      color: #c83232;
+      font-family: Impact, 'Arial Black', sans-serif;
+      font-size: clamp(3rem, 11vw, 5.5rem);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-shadow: 0 4px 24px rgba(0, 0, 0, 0.95);
+    }
+    #wasted-reason {
+      max-width: 520px;
+      margin: 0.75rem auto 0;
+      color: #e2e2e2;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 1.05rem;
+      line-height: 1.5;
+    }
+    #wasted-restart {
+      width: auto;
+      margin-top: 1.75rem;
+      padding: 0.85rem 2rem;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 6px;
+      background: rgba(25, 25, 25, 0.9);
+      color: #ffffff;
+      font-family: system-ui, sans-serif;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-align: center;
+    }
+    #wasted-restart:hover {
+      background: #c83232;
+      border-color: #c83232;
+    }
+
+    /* --- MISSION ACCOMPLISHED TOP BANNER --- */
+    #mission-banner {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 90;
+      padding: 1rem 1.5rem;
+      background: linear-gradient(180deg, rgba(10, 10, 12, 0.96) 0%, rgba(18, 16, 14, 0.92) 100%);
+      border-bottom: 2px solid #f2c879;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.75);
+      text-align: center;
+      transform: translateY(-110%);
+      transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    #mission-banner.active {
+      transform: translateY(0);
+    }
+    .mission-title {
+      margin: 0;
+      color: #f2c879;
+      font-family: Impact, 'Arial Black', sans-serif;
+      font-size: clamp(1.75rem, 5vw, 2.75rem);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      text-shadow: 0 2px 12px rgba(242, 200, 121, 0.35);
+    }
+    .mission-sub {
+      margin: 0.25rem 0 0;
+      color: #f5ead5;
+      font-family: system-ui, sans-serif;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+  </style>
+</head>
+<body>
+  <!-- Top Banner for Winning -->
+  <div id="mission-banner" role="status" aria-live="polite">
+    <p class="mission-title">Mission Accomplished</p>
+    <p class="mission-sub">The Road to Rome Complete • Respect +</p>
+  </div>
+
+  <!-- Full-Screen GTA V Wasted Overlay -->
+  <div id="wasted-overlay" role="dialog" aria-modal="true" aria-labelledby="wasted-heading">
+    <div class="wasted-banner">
+      <h2 id="wasted-heading" class="wasted-title">Wasted</h2>
+      <p id="wasted-reason"></p>
+    </div>
+    <button id="wasted-restart" type="button">Try the journey again</button>
+  </div>
+
+  <main aria-labelledby="game-title">
+    <p class="eyebrow">A choose-your-own-adventure</p>
+    <h1 id="game-title">The Road to Rome</h1>
+    <h2 id="scene-title"></h2>
+    <p id="story" aria-live="polite"></p>
+    <div id="choices" aria-label="Your choices"></div>
+    <button id="restart" type="button" hidden>Try the journey again</button>
+    <footer>Ancient roads are full of surprises. Choose wisely.</footer>
+  </main>
+
+  <script>
+    const scenes = {
+      start: {
+        title: 'A journey begins',
+        story: 'You are bound for Rome, carrying a little money and a lot of hope. The road can be dangerous. How will you travel?',
+        choices: [
+          ['Set out alone to save time', 'alone'],
+          ['Join a trustworthy group of travelers', 'friends']
+        ]
+      },
+      alone: {
+        title: 'A lonely road',
+        story: 'A band of kidnappers catches you far from help. You are captured and sold into slavery. Your journey ends here.',
+        ending: 'wasted'
+      },
+      friends: {
+        title: 'Safety in numbers',
+        story: 'Your companions know the road. At a crossroads, they suggest asking a local soothsayer which route is safe.',
+        choices: [
+          ['Consult the soothsayer', 'oracle'],
+          ['Ignore the warning and take the empty shortcut', 'shortcut']
+        ]
+      },
+      shortcut: {
+        title: 'The wrong turn',
+        story: 'The shortcut leads into a bandit ambush. Your friends help you escape, but you lose your supplies and cannot safely reach Rome. The journey is over.',
+        ending: 'wasted'
+      },
+      oracle: {
+        title: 'The soothsayer’s warning',
+        story: 'The soothsayer studies the birds, then points to the busy Appian Way. “Stay with your companions, keep to the main road, and travel by daylight.” What do you do?',
+        choices: [
+          ['Follow the advice: stay together on the Appian Way by daylight', 'win'],
+          ['Laugh at the omen and leave by night', 'night']
+        ]
+      },
+      night: {
+        title: 'Nightfall',
+        story: 'You leave the group after dark and lose your way. Before dawn, robbers find you on a lonely road. Your journey ends here.',
+        ending: 'wasted'
+      },
+      win: {
+        title: 'Welcome to Rome!',
+        story: 'Together, you follow the busy road in daylight. You avoid the kidnappers, arrive safely in Rome, and celebrate your good fortune. You win!',
+        ending: 'win'
+      }
+    };
+
+    const title = document.querySelector('#scene-title');
+    const story = document.querySelector('#story');
+    const choices = document.querySelector('#choices');
+    const restart = document.querySelector('#restart');
+    const wastedOverlay = document.querySelector('#wasted-overlay');
+    const wastedReason = document.querySelector('#wasted-reason');
+    const wastedRestart = document.querySelector('#wasted-restart');
+    const missionBanner = document.querySelector('#mission-banner');
+
+    function showScene(id) {
+      const scene = scenes[id];
+      title.textContent = scene.title;
+      story.textContent = scene.story;
+      choices.replaceChildren();
+
+      // Reset special overlays
+      document.body.classList.remove('is-wasted');
+      wastedOverlay.classList.remove('active');
+      missionBanner.classList.remove('active');
+      restart.hidden = true;
+
+      if (scene.ending === 'wasted') {
+        document.body.classList.add('is-wasted');
+        wastedReason.textContent = scene.story;
+        wastedOverlay.classList.add('active');
+        wastedRestart.focus();
+      } else if (scene.ending === 'win') {
+        missionBanner.classList.add('active');
+        restart.hidden = false;
+      }
+
